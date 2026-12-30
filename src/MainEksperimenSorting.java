@@ -99,5 +99,79 @@ public class MainEksperimenSorting {
                         "Merge Sort", ukuran, kondisi, rataWaktuMerge, perbandinganMerge);
             }
         }
+
+        System.out.println();
+
+        // 5. Verifikasi cepat Searching (cek indeks & konsistensi hasil)
+        int[] sampleAsc = Arrays.copyOf(dataUtama, 100);
+        Arrays.sort(sampleAsc);
+        int targetTengahSample = sampleAsc[sampleAsc.length / 2];
+        int idxBin = BinarySearch.search(sampleAsc, targetTengahSample);
+        int idxFib = FibonacciSearch.search(sampleAsc, targetTengahSample);
+        int idxTidakAda = BinarySearch.search(sampleAsc, -1);
+
+        System.out.println("=== VERIFIKASI KEBENARAN SEARCHING (Ukuran 100, Ascending) ===");
+        System.out.println("Target tengah (" + targetTengahSample + ") -> Binary idx=" + idxBin
+                + " (val=" + (idxBin >= 0 ? sampleAsc[idxBin] : -1) + "), Fibonacci idx=" + idxFib
+                + " (val=" + (idxFib >= 0 ? sampleAsc[idxFib] : -1) + ")");
+        System.out.println("Target tidak ada (-1) -> idx=" + idxTidakAda);
+        System.out.println();
+
+        // 6. Eksekusi Eksperimen Searching (Data terurut ascending, target identik)
+        System.out.println("=== TABEL HASIL EKSPERIMEN SEARCHING (Rata-rata dari " + pengulangan + " kali uji) ===");
+        System.out.printf("%-17s | %-6s | %-15s | %-5s | %-20s | %-12s%n",
+                "Algoritma", "Ukuran", "Posisi Target", "Index", "Rata-rata (ns)", "Perbandingan");
+        System.out.println("------------------+--------+-----------------+-------+----------------------+-------------");
+
+        String[] labelPosisi = {"Awal", "Tengah", "Akhir", "Tidak ditemukan"};
+
+        for (int ukuran : ukuranData) {
+            int[] dataAsc = Arrays.copyOf(dataUtama, ukuran);
+            Arrays.sort(dataAsc);
+
+            int[] targets = {
+                    dataAsc[0],
+                    dataAsc[ukuran / 2],
+                    dataAsc[ukuran - 1],
+                    -1
+            };
+
+            for (int t = 0; t < targets.length; t++) {
+                int target = targets[t];
+                String posisi = labelPosisi[t];
+
+                // --- Uji Binary Search ---
+                long totalWaktuBin = 0;
+                long perbandinganBin = 0;
+                int hasilIdxBin = -1;
+                for (int r = 0; r < pengulangan; r++) {
+                    long startTime = System.nanoTime();
+                    hasilIdxBin = BinarySearch.search(dataAsc, target);
+                    long endTime = System.nanoTime();
+
+                    totalWaktuBin += (endTime - startTime);
+                    perbandinganBin = BinarySearch.comparisons;
+                }
+                long rataWaktuBin = totalWaktuBin / pengulangan;
+                System.out.printf("%-17s | %-6d | %-15s | %-5d | %-20d | %-12d%n",
+                        "Binary Search", ukuran, posisi, hasilIdxBin, rataWaktuBin, perbandinganBin);
+
+                // --- Uji Fibonacci Search ---
+                long totalWaktuFib = 0;
+                long perbandinganFib = 0;
+                int hasilIdxFib = -1;
+                for (int r = 0; r < pengulangan; r++) {
+                    long startTime = System.nanoTime();
+                    hasilIdxFib = FibonacciSearch.search(dataAsc, target);
+                    long endTime = System.nanoTime();
+
+                    totalWaktuFib += (endTime - startTime);
+                    perbandinganFib = FibonacciSearch.comparisons;
+                }
+                long rataWaktuFib = totalWaktuFib / pengulangan;
+                System.out.printf("%-17s | %-6d | %-15s | %-5d | %-20d | %-12d%n",
+                        "Fibonacci Search", ukuran, posisi, hasilIdxFib, rataWaktuFib, perbandinganFib);
+            }
+        }
     }
 }
